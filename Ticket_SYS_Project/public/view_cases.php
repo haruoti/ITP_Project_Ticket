@@ -104,6 +104,9 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
             color: #333;
             margin: 0;
             padding: 0;
+            background: url('../picture/background.jpg') no-repeat center center / cover;
+            background-size: cover;
+            background-attachment: fixed;
         }
 
         /* Main container */
@@ -299,7 +302,7 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <th>Company</th>
                 <?php endif; ?>
                 <th>Description</th>
-                <th>Date</th>
+                <th>Date Added</th>
                 <th>Available Date</th>
                 <th>Status</th>
                 <th>Assigned Support</th>

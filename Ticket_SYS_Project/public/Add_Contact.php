@@ -163,7 +163,7 @@ $contacts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         /* Submit button */
         button {
-            background: #00bd1fff;
+            background: #049c1eff;
             color: #fff;
             padding: 10px 20px;
             border: none;
@@ -174,7 +174,7 @@ $contacts = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
         button:hover {
-            background: #af5e02;
+            background: #01bb20ff;
         }
 
         /* Table */
@@ -293,7 +293,7 @@ $contacts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             <?php if ($edit_mode): ?>
                 <button type="submit" name="update_contact">Update Contact Person</button>
-                <a href="Add_contact.php" class="back-link" style="margin-top:10px;">Cancel</a>
+                <a href="Add_contact.php" class="back-link" style="margin-top: 10px; text-align: center;">Cancel</a>
             <?php else: ?>
                 <button type="submit" name="add_contact">Add Contact Person</button>
             <?php endif; ?>

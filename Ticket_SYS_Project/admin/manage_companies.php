@@ -13,7 +13,6 @@ $edit_company = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['create_company'])) {
-        // CREATE COMPANY
         $company_name = $_POST['company_name'];
         $address = $_POST['address'];
         $username = $_POST['username'];
@@ -21,16 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         try {
             $pdo->beginTransaction();
-
-            // Insert into company table
             $stmt = $pdo->prepare("INSERT INTO company (company_name, address) VALUES (?, ?)");
             $stmt->execute([$company_name, $address]);
             $company_id = $pdo->lastInsertId();
-
-            // Insert into users table
             $stmt = $pdo->prepare("INSERT INTO users (username, password, role, company_id) VALUES (?, ?, 'company', ?)");
             $stmt->execute([$username, $password, $company_id]);
-
             $pdo->commit();
             $message = "Company and user account created successfully.";
         } catch (Exception $e) {
@@ -39,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
     } elseif (isset($_POST['update_company'])) {
-        // UPDATE COMPANY
         $company_id = $_POST['company_id'];
         $company_name = $_POST['company_name'];
         $address = $_POST['address'];
@@ -48,12 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         try {
             $pdo->beginTransaction();
-
-            // Update company details
             $stmt = $pdo->prepare("UPDATE company SET company_name = ?, address = ? WHERE id = ?");
             $stmt->execute([$company_name, $address, $company_id]);
-
-            // Update username and password
             if ($password) {
                 $stmt = $pdo->prepare("UPDATE users SET username = ?, password = ? WHERE company_id = ?");
                 $stmt->execute([$username, $password, $company_id]);
@@ -61,7 +50,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("UPDATE users SET username = ? WHERE company_id = ?");
                 $stmt->execute([$username, $company_id]);
             }
-
             $pdo->commit();
             $message = "Company and user account updated successfully.";
         } catch (Exception $e) {
@@ -71,7 +59,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// LOAD COMPANY DATA IF EDIT REQUEST
 if (isset($_GET['edit_id'])) {
     $edit_id = $_GET['edit_id'];
     $stmt = $pdo->prepare("SELECT company.*, users.username FROM company 
@@ -85,7 +72,6 @@ if (isset($_GET['edit_id'])) {
     }
 }
 
-// FETCH ALL COMPANIES
 $companies = $pdo->query("SELECT company.*, users.username FROM company 
                           LEFT JOIN users ON company.id = users.company_id 
                           WHERE users.role = 'company'
@@ -100,20 +86,19 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
             font-family: Arial, sans-serif;
             background: url('../picture/background.jpg') no-repeat center center fixed;
             background-size: cover;
-            background-color: #f4f6f8;
             color: #333;
             margin: 0;
             padding: 0;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 900px;
+            max-width: 700px;
             margin: 50px auto;
             padding: 20px;
-            background: #fff;
+            background: rgba(255,255,255,0.95);
             border-radius: 10px;
-            margin-top: 5%;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
 
         h2, h3 {
@@ -122,30 +107,42 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
             margin-bottom: 20px;
         }
 
-        p {
+        p.message {
             text-align: center;
             font-weight: bold;
             color: #ff8800;
+            margin-bottom: 20px;
         }
 
         form {
+            display: flex;
+            flex-direction: column;
             margin-bottom: 30px;
-            text-align: center;
         }
 
-        form input[type="text"],
-        form input[type="password"],
-        form textarea {
-            width: 80%;
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="text"], input[type="password"], textarea {
+            width: 100%;
             padding: 10px;
-            margin: 8px 0;
             border: 1px solid #ccc;
             border-radius: 8px;
             font-size: 14px;
+            box-sizing: border-box;
         }
 
-        form button {
-            background: #ff8800;
+        textarea { min-height: 80px; }
+
+        button {
+            background: #00aa00ff;
             color: #fff;
             padding: 10px 20px;
             border: none;
@@ -153,22 +150,39 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
             cursor: pointer;
             font-size: 16px;
             transition: background 0.3s ease;
+            margin-top: 10px;
         }
 
-        form button:hover {
-            background: #af5e02;
+        button:hover {
+            background: #01ec01ff;
+        }
+
+        .cancel-btn {
+            display: inline-block;
+            background: #ccc;
+            text-align: center;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            background: #999;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
-            text-align: left;
         }
 
         table th, table td {
             padding: 12px;
             border: 1px solid #ddd;
+            text-align: left;
         }
 
         table th {
@@ -194,21 +208,6 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
             background: #0056b3;
         }
 
-        .cancel-btn {
-            background: #ccc;
-            color: #000;
-            padding: 5px 10px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            text-decoration: none;
-            margin-left: 10px;
-        }
-
-        .cancel-btn:hover {
-            background: #999;
-        }
-
         .back-link {
             display: inline-block;
             margin-top: 15px;
@@ -228,16 +227,31 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
     <?php include '../public/logo.php'; ?>
     <div class="container">
         <h2>Manage Companies</h2>
-        <?php if (!empty($message)) echo "<p>$message</p>"; ?>
+        <?php if (!empty($message)) echo "<p class='message'>$message</p>"; ?>
 
         <form method="POST">
             <h3><?= $edit_mode ? "Edit Company" : "Create New Company"; ?></h3>
             <input type="hidden" name="company_id" value="<?= $edit_mode ? htmlspecialchars($edit_company['id']) : ''; ?>">
 
-            <input type="text" name="company_name" placeholder="Company Name" value="<?= $edit_mode ? htmlspecialchars($edit_company['company_name']) : ''; ?>" required><br>
-            <textarea name="address" placeholder="Address" required><?= $edit_mode ? htmlspecialchars($edit_company['address']) : ''; ?></textarea><br>
-            <input type="text" name="username" placeholder="Username for Company Account" value="<?= $edit_mode ? htmlspecialchars($edit_company['username']) : ''; ?>" required><br>
-            <input type="password" name="password" placeholder="Password (Leave blank to keep current)"><br>
+            <div class="form-group">
+                <label>Company Name</label>
+                <input type="text" name="company_name" value="<?= $edit_mode ? htmlspecialchars($edit_company['company_name']) : ''; ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <textarea name="address" required><?= $edit_mode ? htmlspecialchars($edit_company['address']) : ''; ?></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Username for Company Account</label>
+                <input type="text" name="username" value="<?= $edit_mode ? htmlspecialchars($edit_company['username']) : ''; ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password (Leave blank to keep current)</label>
+                <input type="password" name="password">
+            </div>
 
             <?php if ($edit_mode): ?>
                 <button type="submit" name="update_company">Update Company</button>

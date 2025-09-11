@@ -119,6 +119,7 @@ $role = $_SESSION['role'];
 
         <?php if ($role === 'admin'): ?>
             <div class="menu">
+                <a href="submit_case.php">Submit New Job Case</a>
                 <a href="../admin/manage_companies.php">Manage Companies</a>
                 <a href="view_cases.php">View All Job Cases</a>
             </div>
