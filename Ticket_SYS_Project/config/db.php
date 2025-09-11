@@ -1,6 +1,6 @@
 <?php
 $host = "localhost";
-$dbname = "ticket_sys"; // UPDATED database name
+$dbname = "ticket_sys"; 
 $username = "root";
 $password = "";
 
