@@ -15,12 +15,15 @@ $contact_persons = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $task_description = $_POST['task_description'];
-    $date = $_POST['date'];
     $due = $_POST['due'];
     $contact_person_id = $_POST['contact_person'];
 
-    $stmt = $pdo->prepare("INSERT INTO job_case (company_id, task_description, date, due, contact_person_id) VALUES (?, ?, ?, ?, ?)");
-    $stmt->execute([$company_id, $task_description, $date, $due, $contact_person_id]);
+    // Automatically set current date and time using NOW()
+    $stmt = $pdo->prepare("
+        INSERT INTO job_case (company_id, task_description, date, due, contact_person_id)
+        VALUES (?, ?, NOW(), ?, ?)
+    ");
+    $stmt->execute([$company_id, $task_description, $due, $contact_person_id]);
 
     header("Location: view_cases.php");
     exit();
@@ -31,21 +34,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <title>Submit Job Case - Ticket System</title>
     <style>
-        /* General body styling */
+        /* Body with background image */
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
+            background: url('../picture/background.jpg') no-repeat center center fixed;
+            background-size: cover;
             color: #333;
             margin: 0;
             padding: 0;
         }
 
-        /* Main container */
+        /* Container with white background for readability */
         .container {
             max-width: 600px;
             margin: 50px auto;
             padding: 20px;
-            background: #fff;
+            background: rgba(255, 255, 255, 0.95);
             border-radius: 10px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
@@ -53,88 +57,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         /* Heading */
         h2 {
             text-align: center;
-            color: #000000ff;
+            color: #000;
             margin-bottom: 20px;
         }
 
-        /* Form styling */
+        /* Form structure */
         form {
             display: flex;
             flex-direction: column;
-            align-items: center;
         }
 
-        /* Label styling */
+        /* Form groups */
         .form-group {
-            width: 90%;
             margin-bottom: 15px;
-            display: flex;
-            flex-direction: column;
-            text-align: left;
         }
 
-        .form-group label {
+        /* Labels */
+        label {
             font-weight: bold;
             margin-bottom: 5px;
-            font-size: 14px;
-            color: #333;
+            display: block;
         }
 
-        /* Inputs and textarea */
-        form textarea,
-        form input[type="date"],
-        form input[type="datetime-local"],
-        form select {
+        /* Input fields, textarea, select */
+        textarea,
+        input[type="datetime-local"],
+        select {
             width: 100%;
             padding: 10px;
             border: 1px solid #ccc;
             border-radius: 8px;
             font-size: 14px;
-            resize: none;
-            transition: border 0.3s ease, box-shadow 0.3s ease;
+            box-sizing: border-box;
         }
 
-        form textarea {
+        textarea {
             min-height: 80px;
         }
 
-        /* Dropdown customization */
-        form select {
-            appearance: none; /* Removes default browser arrow */
-            background-color: #fff;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><polygon points='0,0 16,0 8,8' fill='%23333'/></svg>");
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 12px;
-            cursor: pointer;
-        }
-
-        form select:focus {
-            border-color: #ff8800;
-            box-shadow: 0 0 5px rgba(255, 136, 0, 0.5);
-            outline: none;
-        }
-
-        /* For disabled placeholder option */
-        form select option[disabled] {
-            color: #aaa;
-        }
-
-        /* Button styling */
-        form button {
-            background: #ff8800ff;
+        /* Submit button */
+        button {
+            background: #ff8800;
             color: #fff;
             padding: 10px 20px;
             border: none;
             border-radius: 8px;
             cursor: pointer;
             font-size: 16px;
-            margin-top: 10px;
             transition: background 0.3s ease;
         }
 
-        form button:hover {
-            background: #af5e02ff;
+        button:hover {
+            background: #af5e02;
         }
 
         /* Back button */
@@ -146,6 +120,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 8px 15px;
             border-radius: 8px;
             text-decoration: none;
+            text-align: center;
             transition: background 0.3s ease;
         }
 
@@ -159,14 +134,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 width: 90%;
                 padding: 15px;
             }
-
-            .form-group {
-                width: 100%;
-            }
         }
     </style>
 </head>
 <body>
+    <?php include 'logo.php'; ?>
     <div class="container">
         <h2>Submit New Job Case</h2>
         <form method="POST">
@@ -176,15 +148,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <textarea id="task_description" name="task_description" placeholder="Enter task details" required></textarea>
             </div>
 
-            <!-- Date -->
-            <div class="form-group">
-                <label for="date">Date</label>
-                <input id="date" type="date" name="date" required>
-            </div>
-
             <!-- Due Date & Time -->
             <div class="form-group">
-                <label for="due">Due Date & Time</label>
+                <label for="due">Available Date</label>
                 <input id="due" type="datetime-local" name="due" required>
             </div>
 

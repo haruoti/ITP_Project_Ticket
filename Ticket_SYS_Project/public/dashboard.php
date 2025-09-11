@@ -12,83 +12,107 @@ $role = $_SESSION['role'];
 <head>
     <title>Dashboard - Ticket System</title>
     <style>
-        /* General body styling */
+        /* ======= GLOBAL BACKGROUND ======= */
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
-            color: #333;
             margin: 0;
             padding: 0;
+            background: url('../picture/background.jpg') no-repeat center center / cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
         }
 
-        /* Center container */
+        /* ======= GLASS CONTAINER ======= */
         .container {
-            max-width: 800px;
-            margin: 50px auto;
-            padding: 20px;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            width: 350px;
+            z-index: 5;
         }
 
-        /* Heading */
+        /* ======= HEADINGS ======= */
         h2 {
-            color: #000000ff;
+            color: #ffffff;
+            font-weight: bold;
             margin-bottom: 20px;
+            text-shadow: 0 0 8px rgba(0,0,0,0.5);
         }
 
-        /* Logout link */
+        /* ======= LOGOUT LINK ======= */
         p a {
             color: #ff4d4d;
             text-decoration: none;
             font-weight: bold;
+            transition: color 0.3s ease;
         }
 
         p a:hover {
-            text-decoration: underline;
+            color: #ff0000;
         }
 
-        /* Menu container */
+        /* ======= MENU STYLING ======= */
         .menu {
-            margin-top: 30px;
+            margin-top: 25px;
             display: flex;
             flex-direction: column;
             gap: 15px;
             align-items: center;
         }
 
-        /* Menu links */
         .menu a {
             display: inline-block;
-            background: #ff8800ff;
-            color: #fff;
+            background: linear-gradient(135deg, #ff8800, #e07000);
+            color: white;
             text-decoration: none;
             padding: 12px 20px;
             border-radius: 8px;
-            transition: background 0.3s ease;
-            width: 200px;
+            width: 220px;
             text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s ease, transform 0.2s ease;
         }
 
         .menu a:hover {
-            background: #af5e02ff;
+            background: linear-gradient(135deg, #e07000, #c85c00);
+            transform: scale(1.05);
         }
 
-        /* Responsive adjustments */
+        /* ======= RESPONSIVE ======= */
         @media (max-width: 600px) {
             .container {
                 width: 90%;
-                padding: 15px;
+                padding: 20px;
             }
 
             .menu a {
                 width: 100%;
             }
         }
+
+        /* ======= ADMIN SPECIFIC COLOR SCHEME ======= */
+        <?php if ($role === 'admin'): ?>
+        .menu a {
+            background: linear-gradient(135deg, #444, #222);
+        }
+        .menu a:hover {
+            background: linear-gradient(135deg, #333, #111);
+        }
+        <?php endif; ?>
     </style>
 </head>
 <body>
+    <?php include 'logo.php'; ?>
     <div class="container">
         <h2>Welcome to Ticket System</h2>
         <p><a href="logout.php">Logout</a></p>
@@ -102,6 +126,7 @@ $role = $_SESSION['role'];
             <div class="menu">
                 <a href="submit_case.php">Submit New Job Case</a>
                 <a href="view_cases.php">My Job Cases</a>
+                <a href="Add_Contact.php">Add Contact Person</a>
             </div>
         <?php endif; ?>
     </div>

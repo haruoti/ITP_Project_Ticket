@@ -98,6 +98,8 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
     <style>
         body {
             font-family: Arial, sans-serif;
+            background: url('../picture/background.jpg') no-repeat center center fixed;
+            background-size: cover;
             background-color: #f4f6f8;
             color: #333;
             margin: 0;
@@ -110,6 +112,7 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
             padding: 20px;
             background: #fff;
             border-radius: 10px;
+            margin-top: 5%;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
 
@@ -222,6 +225,7 @@ $companies = $pdo->query("SELECT company.*, users.username FROM company
     </style>
 </head>
 <body>
+    <?php include '../public/logo.php'; ?>
     <div class="container">
         <h2>Manage Companies</h2>
         <?php if (!empty($message)) echo "<p>$message</p>"; ?>

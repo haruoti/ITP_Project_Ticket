@@ -12,43 +12,81 @@ $message = "";
 $edit_mode = false;
 $edit_case = null;
 
-// Handle Update Request
+/* -------------------------
+   HANDLE UPDATE REQUEST
+-------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_case'])) {
     $case_id = $_POST['case_id'];
     $task_description = $_POST['task_description'];
     $date = $_POST['date'];
     $due = $_POST['due'];
-    $status = $_POST['status'];
-    $assign_support = $_POST['assign_support'];
 
-    $stmt = $pdo->prepare("UPDATE job_case 
-                            SET task_description = ?, date = ?, due = ?, status = ?, assign_support = ? 
-                            WHERE id = ?");
-    $stmt->execute([$task_description, $date, $due, $status, $assign_support, $case_id]);
+    if ($role === 'admin') {
+        // Admin can update everything
+        $status = $_POST['status'];
+        $assign_support = $_POST['assign_support'];
+
+        $stmt = $pdo->prepare("UPDATE job_case 
+                                SET task_description = ?, date = ?, due = ?, status = ?, assign_support = ? 
+                                WHERE id = ?");
+        $stmt->execute([$task_description, $date, $due, $status, $assign_support, $case_id]);
+    } else {
+        // Company user cannot update status or assign_support
+        $stmt = $pdo->prepare("UPDATE job_case 
+                                SET task_description = ?, date = ?, due = ? 
+                                WHERE id = ? AND company_id = ?");
+        $stmt->execute([$task_description, $date, $due, $case_id, $_SESSION['company_id']]);
+    }
+
     $message = "Job case updated successfully!";
 }
 
-// Load Edit Case Info
-if ($role === 'admin' && isset($_GET['edit_id'])) {
+/* -------------------------
+   LOAD EDIT CASE INFO
+-------------------------- */
+if (isset($_GET['edit_id'])) {
     $edit_id = $_GET['edit_id'];
-    $stmt = $pdo->prepare("SELECT * FROM job_case WHERE id = ?");
-    $stmt->execute([$edit_id]);
-    $edit_case = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    if ($role === 'admin') {
+        $stmt = $pdo->prepare("SELECT job_case.*, company.company_name, contact_person.contact_name 
+                                FROM job_case 
+                                JOIN company ON job_case.company_id = company.id
+                                LEFT JOIN contact_person ON job_case.contact_person_id = contact_person.id
+                                WHERE job_case.id = ?");
+        $stmt->execute([$edit_id]);
+    } else {
+        // Company user can only edit their own cases
+        $stmt = $pdo->prepare("SELECT job_case.*, contact_person.contact_name 
+                                FROM job_case 
+                                LEFT JOIN contact_person ON job_case.contact_person_id = contact_person.id
+                                WHERE job_case.id = ? AND job_case.company_id = ?");
+        $stmt->execute([$edit_id, $_SESSION['company_id']]);
+    }
+
+    $edit_case = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($edit_case) {
         $edit_mode = true;
     }
 }
 
-// Fetch all job cases
+/* -------------------------
+   FETCH ALL JOB CASES
+-------------------------- */
 if ($role === 'admin') {
-    $stmt = $pdo->query("SELECT job_case.*, company.company_name 
+    // Admin sees all cases
+    $stmt = $pdo->query("SELECT job_case.*, company.company_name, contact_person.contact_name 
                          FROM job_case 
                          JOIN company ON job_case.company_id = company.id
+                         LEFT JOIN contact_person ON job_case.contact_person_id = contact_person.id
                          ORDER BY job_case.created_at DESC");
 } else {
+    // Company only sees their own cases
     $company_id = $_SESSION['company_id'];
-    $stmt = $pdo->prepare("SELECT * FROM job_case WHERE company_id = ? ORDER BY created_at DESC");
+    $stmt = $pdo->prepare("SELECT job_case.*, contact_person.contact_name 
+                            FROM job_case 
+                            LEFT JOIN contact_person ON job_case.contact_person_id = contact_person.id
+                            WHERE job_case.company_id = ? 
+                            ORDER BY job_case.created_at DESC");
     $stmt->execute([$company_id]);
 }
 
@@ -163,8 +201,9 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
             border-radius: 8px;
         }
 
-        .edit-form input, 
-        .edit-form textarea {
+        .edit-form input,
+        .edit-form textarea,
+        .edit-form select {
             width: 95%;
             padding: 8px;
             margin: 5px 0;
@@ -215,12 +254,13 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </style>
 </head>
 <body>
+    <?php include 'logo.php'; ?>
     <div class="container">
         <h2>Job Cases</h2>
         <?php if (!empty($message)) echo "<div class='message'>$message</div>"; ?>
 
-        <!-- Edit Form (Admin Only) -->
-        <?php if ($edit_mode && $role === 'admin'): ?>
+        <!-- Edit Form -->
+        <?php if ($edit_mode): ?>
             <div class="edit-form">
                 <h3>Edit Job Case</h3>
                 <form method="POST">
@@ -232,14 +272,19 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <label>Date:</label><br>
                     <input type="date" name="date" value="<?= htmlspecialchars($edit_case['date']); ?>" required><br>
 
-                    <label>Due Date:</label><br>
+                    <label>Available Date:</label><br>
                     <input type="datetime-local" name="due" value="<?= htmlspecialchars($edit_case['due']); ?>" required><br>
 
-                    <label>Status:</label><br>
-                    <input type="text" name="status" value="<?= htmlspecialchars($edit_case['status']); ?>" required><br>
+                    <?php if ($role === 'admin'): ?>
+                        <label>Status:</label><br>
+                        <select name="status" required>
+                            <option value="Pending" <?= $edit_case['status'] === 'Pending' ? 'selected' : ''; ?>>Pending</option>
+                            <option value="Completed" <?= $edit_case['status'] === 'Completed' ? 'selected' : ''; ?>>Completed</option>
+                        </select><br>
 
-                    <label>Assigned Support:</label><br>
-                    <input type="text" name="assign_support" value="<?= htmlspecialchars($edit_case['assign_support']); ?>"><br>
+                        <label>Assigned Support:</label><br>
+                        <input type="text" name="assign_support" value="<?= htmlspecialchars($edit_case['assign_support']); ?>"><br>
+                    <?php endif; ?>
 
                     <button type="submit" name="update_case" class="save-btn">Save Changes</button>
                     <a href="view_cases.php" class="cancel-btn">Cancel</a>
@@ -255,12 +300,11 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php endif; ?>
                 <th>Description</th>
                 <th>Date</th>
-                <th>Due</th>
+                <th>Available Date</th>
                 <th>Status</th>
                 <th>Assigned Support</th>
-                <?php if ($role === 'admin'): ?>
-                    <th>Action</th>
-                <?php endif; ?>
+                <th>Contact Person</th>
+                <th>Action</th>
             </tr>
             <?php foreach ($cases as $case): ?>
                 <tr>
@@ -272,12 +316,10 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <td><?= htmlspecialchars($case['due']); ?></td>
                     <td><?= htmlspecialchars($case['status']); ?></td>
                     <td><?= htmlspecialchars($case['assign_support']); ?></td>
-
-                    <?php if ($role === 'admin'): ?>
-                        <td>
-                            <a href="?edit_id=<?= $case['id']; ?>" class="edit-btn">Edit</a>
-                        </td>
-                    <?php endif; ?>
+                    <td><?= htmlspecialchars($case['contact_name'] ?? 'No contact person'); ?></td>
+                    <td>
+                        <a href="?edit_id=<?= $case['id']; ?>" class="edit-btn">Edit</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </table>
