@@ -18,6 +18,7 @@ $companies = $pdo->query("SELECT company.*, users.username
 <html>
 <head>
     <title>Manage Companies - Ticket System</title>
+    <link rel="preload" href="../picture/background.jpg" as="image">
     <link rel="stylesheet" href="../public/background.css">
     <style>
         /* ===== General Page Styling ===== */
@@ -34,8 +35,8 @@ $companies = $pdo->query("SELECT company.*, users.username
             margin: 50px auto;
             padding: 20px;
             background: rgba(255,255,255,0.95);
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
         h2, h3 {
@@ -66,11 +67,15 @@ $companies = $pdo->query("SELECT company.*, users.username
             background: #01ec01;
         }
 
-        /* ===== Clean Table Styling ===== */
+        /* ===== Rounded Table Styling ===== */
         table {
             width: 100%;
-            border-collapse: collapse; /* Removes gaps between cells */
+            border-collapse: separate;
+            border-spacing: 0;
             margin-top: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
         }
 
         /* Table Header */
@@ -143,14 +148,12 @@ $companies = $pdo->query("SELECT company.*, users.username
     <div class="container">
         <h2>Manage Companies</h2>
 
-        <!-- Top Create Button -->
-        
         <h3>Existing Companies</h3>
         <div class="top-actions">
             <a href="create_company.php" class="create-btn">+ Create</a>
         </div>
 
-        <!-- Table with cleaner design -->
+        <!-- Rounded Table -->
         <table>
             <tr>
                 <th>Company Name</th>
@@ -178,7 +181,6 @@ $companies = $pdo->query("SELECT company.*, users.username
             <?php endif; ?>
         </table>
 
-        <!-- Back Button -->
         <div style="text-align:center;">
             <a href="../public/dashboard.php" class="back-link">Back to Dashboard</a>
         </div>

@@ -78,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_contact'])) {
 <html>
 <head>
     <title>Submit Job Case - Ticket System</title>
+    <link rel="preload" href="../picture/background.jpg" as="image">
     <link rel="stylesheet" href="background.css">
     <style>
         body {

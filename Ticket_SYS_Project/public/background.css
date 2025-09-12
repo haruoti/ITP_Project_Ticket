@@ -1,7 +1,8 @@
 /* Common background styles for the Ticket System */
 body {
-    background: url('/Ticket_SYS_Project/picture/background.jpg') no-repeat center center fixed;
+    background: url('/Ticket_SYS_Project/picture/background.jpg') no-repeat fixed;
     background-size: cover;
+    background-position: 40% center; /* Shift image slightly to the left */
     margin: 0;
     padding: 0;
 }
@@ -12,7 +13,7 @@ body.animated-bg {
 }
 
 @keyframes moveBackground {
-    0% { background-position: 0% 0%; }
-    50% { background-position: 100% 100%; }
-    100% { background-position: 0% 0%; }
+    0% { background-position: 35% 0%; }   /* Start a bit left */
+    50% { background-position: 45% 100%; } /* Move slightly right */
+    100% { background-position: 35% 0%; }  /* Return to start */
 }

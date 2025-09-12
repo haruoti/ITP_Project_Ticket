@@ -1,34 +1,30 @@
 <?php
-require_once "../config/db.php";
 session_start();
+require_once "../config/db.php";
 
-if (!isset($_SESSION['user_id']) || !isset($_GET['id'])) {
-    exit("Invalid access.");
+if (!isset($_SESSION['user_id'])) {
+    echo "Unauthorized access.";
+    exit();
+}
+
+if (!isset($_GET['id']) || !is_numeric($_GET['id'])) {
+    echo "Invalid request.";
+    exit();
 }
 
 $case_id = intval($_GET['id']);
 $role = $_SESSION['role'];
 
-/* -----------------------------
-   FETCH CASE WITH CONTACT INFO
------------------------------- */
 if ($role === 'admin') {
-    $stmt = $pdo->prepare("SELECT job_case.*, 
-                                   company.company_name, 
-                                   contact_person.contact_name, 
-                                   contact_person.phone_no, 
-                                   contact_person.position
-                            FROM job_case 
+    $stmt = $pdo->prepare("SELECT job_case.*, company.company_name, contact_person.contact_name 
+                            FROM job_case
                             JOIN company ON job_case.company_id = company.id
                             LEFT JOIN contact_person ON job_case.contact_person_id = contact_person.id
                             WHERE job_case.id = ?");
     $stmt->execute([$case_id]);
 } else {
-    $stmt = $pdo->prepare("SELECT job_case.*, 
-                                   contact_person.contact_name, 
-                                   contact_person.phone_no, 
-                                   contact_person.position
-                            FROM job_case 
+    $stmt = $pdo->prepare("SELECT job_case.*, contact_person.contact_name 
+                            FROM job_case
                             LEFT JOIN contact_person ON job_case.contact_person_id = contact_person.id
                             WHERE job_case.id = ? AND job_case.company_id = ?");
     $stmt->execute([$case_id, $_SESSION['company_id']]);
@@ -37,26 +33,18 @@ if ($role === 'admin') {
 $case = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$case) {
-    echo "<p>Case not found or you don't have access.</p>";
-    exit;
+    echo "Case not found or access denied.";
+    exit();
 }
 ?>
 
-<div style="padding: 10px; font-family: Arial, sans-serif;">
-    <h3 style="margin-top: 0;">Case Details</h3>
-
-    <?php if ($role === 'admin'): ?>
-        <p><strong>Company:</strong> <?= htmlspecialchars($case['company_name']); ?></p>
-    <?php endif; ?>
-
-    <p><strong>Task:</strong> <?= htmlspecialchars($case['task_description']); ?></p>
-    <p><strong>Date Added:</strong> <?= htmlspecialchars($case['date']); ?></p>
-    <p><strong>Available Date:</strong> <?= htmlspecialchars($case['due']); ?></p>
-    <p><strong>Status:</strong> <?= htmlspecialchars($case['status']); ?></p>
-    <p><strong>Assigned Support:</strong> <?= htmlspecialchars($case['assign_support']); ?></p>
-
-    <h4>Contact Person</h4>
-    <p><strong>Name:</strong> <?= htmlspecialchars($case['contact_name'] ?? 'No contact'); ?></p>
-    <p><strong>Phone Number:</strong> <?= htmlspecialchars($case['phone_no'] ?? 'Not provided'); ?></p>
-    <p><strong>Position:</strong> <?= htmlspecialchars($case['position'] ?? 'Not provided'); ?></p>
-</div>
+<h3>Case Details</h3>
+<p><strong>Task Description:</strong> <?= htmlspecialchars($case['task_description']); ?></p>
+<p><strong>Date Added:</strong> <?= htmlspecialchars($case['date']); ?></p>
+<p><strong>Available Date:</strong> <?= htmlspecialchars($case['due']); ?></p>
+<p><strong>Status:</strong> <?= htmlspecialchars($case['status']); ?></p>
+<p><strong>Assigned Support:</strong> <?= htmlspecialchars($case['assign_support']); ?></p>
+<p><strong>Contact Person:</strong> <?= htmlspecialchars($case['contact_name'] ?? 'N/A'); ?></p>
+<?php if ($role === 'admin'): ?>
+    <p><strong>Company:</strong> <?= htmlspecialchars($case['company_name']); ?></p>
+<?php endif; ?>

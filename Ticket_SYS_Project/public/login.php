@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html>
 <head>
     <title>Login - Ticket System</title>
+    <link rel="preload" href="../picture/background.jpg" as="image">
     <link rel="stylesheet" href="background.css">
     <style>
         /* General body styling */

@@ -11,6 +11,7 @@ $role = $_SESSION['role'];
 <html>
 <head>
     <title>Dashboard - Ticket System</title>
+    <link rel="preload" href="../picture/background.jpg" as="image">
     <link rel="stylesheet" href="background.css">
     <style>
         /* ======= GLOBAL BACKGROUND ======= */

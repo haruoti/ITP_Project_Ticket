@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html>
 <head>
     <title>Create Company - Ticket System</title>
+    <link rel="preload" href="../picture/background.jpg" as="image">
     <link rel="stylesheet" href="../public/background.css">
     <style>
         body {
