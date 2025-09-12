@@ -97,36 +97,34 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <title>View Job Cases - Ticket System</title>
     <style>
-        /* General body styling */
+        /* ===== General Body Styling ===== */
         body {
             font-family: Arial, sans-serif;
-            background-color: #f4f6f8;
+            background: url('../picture/background.jpg') no-repeat center center fixed;
+            background-size: cover;
             color: #333;
             margin: 0;
             padding: 0;
-            background: url('../picture/background.jpg') no-repeat center center / cover;
-            background-size: cover;
-            background-attachment: fixed;
         }
 
-        /* Main container */
+        /* ===== Main Container ===== */
         .container {
             max-width: 1000px;
             margin: 50px auto;
             padding: 20px;
-            background: #fff;
+            background: rgba(255,255,255,0.97);
             border-radius: 10px;
             box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
         }
 
-        /* Heading */
+        /* ===== Headings ===== */
         h2 {
             text-align: center;
             color: #000;
             margin-bottom: 20px;
         }
 
-        /* Message styling */
+        /* ===== Messages ===== */
         .message {
             text-align: center;
             font-weight: bold;
@@ -134,37 +132,53 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
             margin-bottom: 15px;
         }
 
-        /* Table styling */
+        /* ===== Clean Table Styling ===== */
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 15px;
         }
 
-        table th, table td {
-            padding: 12px;
-            border: 1px solid #ddd;
+        /* Table Header */
+        table th {
+            background-color: #ff8800;
+            color: white;
+            text-align: left;
+            padding: 14px 12px;
+            font-weight: 600;
+        }
+
+        /* Table Body Cells */
+        table td {
+            padding: 14px 12px;
             text-align: left;
         }
 
-        table th {
-            background-color: #ff8800;
-            color: #fff;
+        /* Remove hard borders */
+        table, table th, table td {
+            border: none;
         }
 
+        /* Zebra striping */
         table tr:nth-child(even) {
             background-color: #f9f9f9;
         }
 
-        /* Buttons */
+        /* Row hover effect */
+        table tr:hover {
+            background-color: #f1f7ff;
+            transition: background 0.3s ease;
+        }
+
+        /* ===== Buttons ===== */
         .edit-btn {
             background: #007bff;
             color: white;
-            padding: 6px 10px;
-            border: none;
+            padding: 6px 12px;
             border-radius: 6px;
-            cursor: pointer;
             text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s ease;
         }
 
         .edit-btn:hover {
@@ -175,7 +189,6 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background: #ccc;
             color: #000;
             padding: 6px 10px;
-            border: none;
             border-radius: 6px;
             text-decoration: none;
         }
@@ -189,18 +202,18 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
             padding: 10px 20px;
             border-radius: 8px;
             text-decoration: none;
+            transition: background 0.3s ease;
         }
 
         .back-link:hover {
             background: #999;
         }
 
-        /* Edit form */
+        /* ===== Edit Form ===== */
         .edit-form {
             margin-bottom: 20px;
             background: #f9f9f9;
             padding: 15px;
-            border: 1px solid #ddd;
             border-radius: 8px;
         }
 
@@ -225,6 +238,7 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
         .edit-form .save-btn {
             background: #28a745;
             color: white;
+            transition: background 0.3s ease;
         }
 
         .edit-form .save-btn:hover {
@@ -236,7 +250,7 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
             background: #ccc;
         }
 
-        /* Responsive design */
+        /* ===== Responsive Design ===== */
         @media (max-width: 600px) {
             .container {
                 width: 90%;
@@ -307,24 +321,32 @@ $cases = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <th>Status</th>
                 <th>Assigned Support</th>
                 <th>Contact Person</th>
-                <th>Action</th>
+                <th style="text-align:center;">Action</th>
             </tr>
-            <?php foreach ($cases as $case): ?>
+            <?php if (!empty($cases)): ?>
+                <?php foreach ($cases as $case): ?>
+                    <tr>
+                        <?php if ($role === 'admin'): ?>
+                            <td><?= htmlspecialchars($case['company_name']); ?></td>
+                        <?php endif; ?>
+                        <td><?= htmlspecialchars($case['task_description']); ?></td>
+                        <td><?= htmlspecialchars($case['date']); ?></td>
+                        <td><?= htmlspecialchars($case['due']); ?></td>
+                        <td><?= htmlspecialchars($case['status']); ?></td>
+                        <td><?= htmlspecialchars($case['assign_support']); ?></td>
+                        <td><?= htmlspecialchars($case['contact_name'] ?? 'No contact person'); ?></td>
+                        <td style="text-align:center;">
+                            <a href="?edit_id=<?= $case['id']; ?>" class="edit-btn">Edit</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
                 <tr>
-                    <?php if ($role === 'admin'): ?>
-                        <td><?= htmlspecialchars($case['company_name']); ?></td>
-                    <?php endif; ?>
-                    <td><?= htmlspecialchars($case['task_description']); ?></td>
-                    <td><?= htmlspecialchars($case['date']); ?></td>
-                    <td><?= htmlspecialchars($case['due']); ?></td>
-                    <td><?= htmlspecialchars($case['status']); ?></td>
-                    <td><?= htmlspecialchars($case['assign_support']); ?></td>
-                    <td><?= htmlspecialchars($case['contact_name'] ?? 'No contact person'); ?></td>
-                    <td>
-                        <a href="?edit_id=<?= $case['id']; ?>" class="edit-btn">Edit</a>
+                    <td colspan="<?= $role === 'admin' ? '8' : '7'; ?>" style="text-align:center; padding:20px; color:#777;">
+                        No job cases found.
                     </td>
                 </tr>
-            <?php endforeach; ?>
+            <?php endif; ?>
         </table>
 
         <div style="text-align:center;">

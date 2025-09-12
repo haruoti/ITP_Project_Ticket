@@ -33,9 +33,9 @@ if ($role === 'company') {
 }
 
 /* --------------------------------
-   HANDLE FORM SUBMISSION
+   HANDLE JOB CASE FORM SUBMISSION
 ----------------------------------- */
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_case'])) {
     $task_description = $_POST['task_description'];
     $due = $_POST['due'];
     $contact_person_id = $_POST['contact_person'];
@@ -52,6 +52,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     header("Location: view_cases.php");
     exit();
+}
+
+/* --------------------------------
+   HANDLE ADD CONTACT FORM SUBMISSION
+----------------------------------- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_contact'])) {
+    $contact_name = $_POST['contact_name'];
+    $phone_no = $_POST['phone_no'];
+    $position = $_POST['position'];
+
+    // If admin, use company selected in main form, else use logged in company
+    $company_for_contact = ($role === 'admin') ? $_POST['selected_company_hidden'] : $company_id;
+
+    $stmt = $pdo->prepare("
+        INSERT INTO contact_person (company_id, contact_name, phone_no, position)
+        VALUES (?, ?, ?, ?)
+    ");
+    $stmt->execute([$company_for_contact, $contact_name, $phone_no, $position]);
+
+    $message = "New contact added successfully!";
 }
 ?>
 <!DOCTYPE html>
@@ -101,6 +121,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         textarea,
         input[type="datetime-local"],
+        input[type="text"],
+        input[type="tel"],
         select {
             width: 100%;
             padding: 10px;
@@ -112,7 +134,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         textarea { min-height: 80px; }
 
-        button {
+        /* Submit button */
+        button[type="submit"] {
             background: #ff8800;
             color: #fff;
             padding: 10px 20px;
@@ -123,10 +146,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             transition: background 0.3s ease;
         }
 
-        button:hover {
+        button[type="submit"]:hover {
             background: #af5e02;
         }
 
+        /* Back button */
         .back-link {
             display: inline-block;
             margin-top: 20px;
@@ -143,12 +167,93 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: #999;
         }
 
+        /* Add Contact Mini Button */
+        .contact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .add-contact-btn {
+            background: none;
+            color: #000000ff;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 22px;
+            cursor: pointer;
+            text-align: center;
+            line-height: 28px;
+            padding: 0;
+            transition: background 0.3s ease;
+        }
+
+        .add-contact-btn:hover {
+            background: #218838;
+        }
+
+        /* Modal Styling */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: #fff;
+            margin: 8% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
         @media (max-width: 600px) {
             .container { width: 90%; padding: 15px; }
         }
     </style>
 
     <script>
+        function openModal() {
+            const companySelect = document.getElementById('company_id');
+            const hiddenInput = document.getElementById('selected_company_hidden');
+
+            // Copy value from main form to hidden input
+            if (companySelect) {
+                hiddenInput.value = companySelect.value;
+            }
+
+            document.getElementById('addContactModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('addContactModal').style.display = 'none';
+        }
+
         // Dynamically load contact persons for admin
         function loadContacts(companyId) {
             const contactSelect = document.getElementById('contact_person');
@@ -194,8 +299,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input id="due" type="datetime-local" name="due" required>
             </div>
 
+            <!-- Contact Person Section -->
             <div class="form-group">
-                <label for="contact_person">Contact Person</label>
+                <div class="contact-header">
+                    <label for="contact_person">Contact Person</label>
+                    <button type="button" class="add-contact-btn" onclick="openModal()">+</button>
+                </div>
                 <select name="contact_person" id="contact_person" required>
                     <option value="" disabled selected>Select Contact Person</option>
                     <?php if ($role === 'company'): ?>
@@ -206,11 +315,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </select>
             </div>
 
-            <button type="submit">Submit</button>
+            <button type="submit" name="submit_case">Submit</button>
         </form>
 
         <div style="text-align:center;">
             <a href="dashboard.php" class="back-link">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- Add Contact Modal -->
+    <div id="addContactModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3>Add New Contact</h3>
+            <form method="POST">
+                <!-- Hidden input to store company_id from main form -->
+                <input type="hidden" id="selected_company_hidden" name="selected_company_hidden">
+
+                <div class="form-group">
+                    <label for="contact_name">Contact Name</label>
+                    <input type="text" name="contact_name" required placeholder="Enter full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_no">Phone Number</label>
+                    <input type="tel" name="phone_no" required placeholder="Enter phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="position">Position</label>
+                    <input type="text" name="position" required placeholder="Enter position">
+                </div>
+
+                <button type="submit" name="add_contact">Add Contact</button>
+            </form>
         </div>
     </div>
 </body>
