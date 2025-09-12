@@ -18,12 +18,11 @@ $companies = $pdo->query("SELECT company.*, users.username
 <html>
 <head>
     <title>Manage Companies - Ticket System</title>
+    <link rel="stylesheet" href="../public/background.css">
     <style>
         /* ===== General Page Styling ===== */
         body {
             font-family: Arial, sans-serif;
-            background: url('../picture/background.jpg') no-repeat center center fixed;
-            background-size: cover;
             color: #333;
             margin: 0;
             padding: 0;
@@ -145,11 +144,11 @@ $companies = $pdo->query("SELECT company.*, users.username
         <h2>Manage Companies</h2>
 
         <!-- Top Create Button -->
+        
+        <h3>Existing Companies</h3>
         <div class="top-actions">
             <a href="create_company.php" class="create-btn">+ Create</a>
         </div>
-
-        <h3>Existing Companies</h3>
 
         <!-- Table with cleaner design -->
         <table>

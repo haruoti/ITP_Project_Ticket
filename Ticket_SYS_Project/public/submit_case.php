@@ -78,11 +78,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_contact'])) {
 <html>
 <head>
     <title>Submit Job Case - Ticket System</title>
+    <link rel="stylesheet" href="background.css">
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: url('../picture/background.jpg') no-repeat center center fixed;
-            background-size: cover;
             color: #333;
             margin: 0;
             padding: 0;

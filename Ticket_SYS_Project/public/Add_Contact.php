@@ -98,12 +98,11 @@ $contacts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <html>
 <head>
     <title>Manage Contact Persons - Ticket System</title>
+    <link rel="stylesheet" href="background.css">
     <style>
         /* Body with background image */
         body {
             font-family: Arial, sans-serif;
-            background: url('../picture/background.jpg') no-repeat center center fixed;
-            background-size: cover;
             color: #333;
             margin: 0;
             padding: 0;

@@ -11,13 +11,13 @@ $role = $_SESSION['role'];
 <html>
 <head>
     <title>Dashboard - Ticket System</title>
+    <link rel="stylesheet" href="background.css">
     <style>
         /* ======= GLOBAL BACKGROUND ======= */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background: url('../picture/background.jpg') no-repeat center center / cover;
             height: 100vh;
             display: flex;
             justify-content: center;

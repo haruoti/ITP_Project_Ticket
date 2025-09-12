@@ -1,0 +1,18 @@
+/* Common background styles for the Ticket System */
+body {
+    background: url('/Ticket_SYS_Project/picture/background.jpg') no-repeat center center fixed;
+    background-size: cover;
+    margin: 0;
+    padding: 0;
+}
+
+/* For animated background on login page */
+body.animated-bg {
+    animation: moveBackground 30s linear infinite;
+}
+
+@keyframes moveBackground {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+    100% { background-position: 0% 0%; }
+}

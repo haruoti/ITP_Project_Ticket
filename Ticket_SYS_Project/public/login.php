@@ -26,27 +26,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html>
 <head>
     <title>Login - Ticket System</title>
+    <link rel="stylesheet" href="background.css">
     <style>
         /* General body styling */
         body {
             font-family: Arial, sans-serif;
             margin: 0;
             padding: 0;
-            background: url('../picture/background.jpg') no-repeat center center / cover;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             position: relative;
             overflow: hidden;
-            animation: moveBackground 30s linear infinite;
-        }
-
-        /* Animated moving background */
-        @keyframes moveBackground {
-            0% { background-position: 0% 0%; }
-            50% { background-position: 100% 100%; }
-            100% { background-position: 0% 0%; }
         }
 
         /* Logo at top-left */
@@ -138,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     </style>
 </head>
-<body>
+<body class="animated-bg">
     <!-- Logo positioned at top-left -->
      <?php include 'logo.php'; ?>
     <div class="login-container">

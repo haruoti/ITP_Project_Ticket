@@ -59,11 +59,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html>
 <head>
     <title>Edit Company - Ticket System</title>
+    <link rel="stylesheet" href="../public/background.css">
     <style>
         body {
             font-family: Arial, sans-serif;
-            background: url('../picture/background.jpg') no-repeat center center fixed;
-            background-size: cover;
             color: #333;
             margin: 0;
             padding: 0;
